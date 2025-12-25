@@ -2,3 +2,8 @@ research
 dist
 gen
 app.log
+
+# Brand customization (for fork/rebrand)
+brand.json
+bin/fuxi
+src/cli/cmd/tui/component/logo-fuxi.tsx

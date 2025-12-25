@@ -15,6 +15,12 @@ process.chdir(dir)
 import pkg from "../package.json"
 import { Script } from "@opencode-ai/script"
 
+// 读取品牌配置（如果存在则使用，否则使用默认值）
+const brandPath = path.join(dir, "brand.json")
+const brand = (await Bun.file(brandPath).exists())
+  ? (await Bun.file(brandPath).json()) as { name: string; bin: string }
+  : { name: pkg.name, bin: "opencode" }
+
 const singleFlag = process.argv.includes("--single")
 const baselineFlag = process.argv.includes("--baseline")
 const skipInstall = process.argv.includes("--skip-install")
@@ -103,7 +109,7 @@ if (!skipInstall) {
 }
 for (const item of targets) {
   const name = [
-    pkg.name,
+    brand.name,
     // changing to win32 flags npm for some reason
     item.os === "win32" ? "windows" : item.os,
     item.arch,
@@ -133,13 +139,14 @@ for (const item of targets) {
       //@ts-ignore (bun types aren't up to date)
       autoloadTsconfig: true,
       autoloadPackageJson: true,
-      target: name.replace(pkg.name, "bun") as any,
-      outfile: `dist/${name}/bin/opencode`,
-      execArgv: [`--user-agent=opencode/${Script.version}`, "--"],
+      target: name.replace(brand.name, "bun") as any,
+      outfile: `dist/${name}/bin/${brand.bin}`,
+      execArgv: [`--user-agent=${brand.bin}/${Script.version}`, "--"],
       windows: {},
     },
     entrypoints: ["./src/index.ts", parserWorker, workerPath],
     define: {
+      BRAND_BIN: `'${brand.bin}'`,
       OPENCODE_VERSION: `'${Script.version}'`,
       OTUI_TREE_SITTER_WORKER_PATH: bunfsRoot + workerRelativePath,
       OPENCODE_WORKER_PATH: workerPath,

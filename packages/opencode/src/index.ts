@@ -1,3 +1,5 @@
+declare const BRAND_BIN: string | undefined
+
 import yargs from "yargs"
 import { hideBin } from "yargs/helpers"
 import { RunCommand } from "./cli/cmd/run"
@@ -42,7 +44,7 @@ process.on("uncaughtException", (e) => {
 
 const cli = yargs(hideBin(process.argv))
   .parserConfiguration({ "populate--": true })
-  .scriptName("opencode")
+  .scriptName(typeof BRAND_BIN !== "undefined" ? BRAND_BIN : "opencode")
   .wrap(100)
   .help("help", "show help")
   .alias("help", "h")
